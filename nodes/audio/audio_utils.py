@@ -213,17 +213,27 @@ def merge_channels(waveform_list):
 def split_channels(waveform):
     """
     Splits a multi-channel waveform into individual channels.
+    For single-channel (mono) audio, returns the channel as-is in a list.
 
     Args:
-        waveform (Tensor): The input multi-channel waveform tensor.
+        waveform (Tensor): The input waveform tensor (mono or multi-channel).
 
     Returns:
         list of Tensor: List containing individual channel waveforms.
     """
-    if waveform.dim() < 2 or waveform.shape[0] < 2:
-        raise ValueError("Input waveform must have at least 2 channels for splitting")
-
-    # Split into individual channels
+    # Handle edge case: empty or malformed tensor
+    if waveform.dim() < 1:
+        raise ValueError("Input waveform must have at least 1 dimension")
+    
+    # Ensure waveform is at least 2D (channels, samples)
+    if waveform.dim() == 1:
+        waveform = waveform.unsqueeze(0)
+    
+    # Handle single channel case - return it as a single-item list
+    if waveform.shape[0] == 1:
+        return [waveform]
+    
+    # Split multi-channel audio into individual channels
     channel_waveforms = [waveform[i:i+1, :] for i in range(waveform.shape[0])]
     return channel_waveforms
 
